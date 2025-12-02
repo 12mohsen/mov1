@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مؤشر توقع العملات الرقمية</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.7.2/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #121212;
+            color: #f8f9fa;
+        }
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.5);
+            margin-bottom: 20px;
+            background-color: #1e1e1e;
+            color: #f8f9fa;
+        }
+        .table {
+            color: #f8f9fa;
+            background-color: #1e1e1e;
+            border-collapse: separate;
+            border-spacing: 0;
+            border: 1px solid #343a40;
+            border-radius: 10px;
+        }
+        .table thead {
+            background-color: #181818 !important;
+        }
+        .table thead th {
+            background-color: #181818 !important;
+            color: #ffffff !important;
+            border-bottom: 2px solid #343a40;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+        }
+        .table tbody tr {
+            background-color: #1e1e1e;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+        }
+        .table tbody tr:nth-child(even) {
+            background-color: #181818;
+        }
+        .table tbody tr:hover {
+            background-color: #242424;
+            transform: translateY(-1px);
+        }
+        .table tbody tr th,
+        .table tbody tr td {
+            background-color: inherit !important;
+            color: #f8f9fa;
+            border-color: #343a40;
+            padding: 0.75rem 1rem;
+        }
+        .table tbody tr td .text-success,
+        .table tbody tr td .badge.bg-success {
+            color: #ffffff !important;
+        }
+        .table tbody tr td .text-danger,
+        .table tbody tr td .badge.bg-danger {
+            color: #ffffff !important;
+        }
+        .table tbody tr td .text-warning,
+        .table tbody tr td .badge.bg-warning {
+            color: #ffffff !important;
+        }
+        /* جعل نص عمود التوصية في جدول التوصيات الفنية أبيض */
+        #recoTableBody td:nth-child(6) .badge {
+            color: #ffffff !important;
+        }
+        .list-group-item {
+            background-color: #1e1e1e;
+            color: #f8f9fa;
+            border-color: #343a40;
+        }
+        .alert {
+            background-color: #1e1e1e;
+            color: #f8f9fa;
+            border-color: #343a40;
+        }
+        .border {
+            border-color: #343a40 !important;
+            background-color: #1e1e1e;
+            color: #f8f9fa;
+        }
+        /* بطاقة تحليل قناة الانحدار الخطي بإطار ذهبي فاخر */
+        .channel-analysis-card {
+            border: 2px solid #d4af37 !important; /* ذهبي فاخر */
+            box-shadow: 0 0 15px rgba(212, 175, 55, 0.35);
+        }
+        .crypto-icon {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            margin-left: 10px;
+            border-radius: 50%;
+            background-color: #2c2c2c;
+            color: #f8f9fa;
+            font-size: 12px;
+            font-weight: 600;
+        }
+        .crypto-icon-lg {
+            width: 64px;
+            height: 64px;
+            font-size: 18px;
+        }
+        .crypto-icon-sm {
+            width: 24px;
+            height: 24px;
+            margin-left: 6px;
+            font-size: 10px;
+        }
+        .prediction-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #0d6efd;
+        }
+        .sentiment-indicator {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+        }
+        .positive { background-color: #198754; }
+        .neutral { background-color: #ffc107; }
+        .negative { background-color: #dc3545; }
+        .deep-buy-text {
+            color: #5CFF8A !important;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .deep-sell-text {
+            color: #ff6b6b !important;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        .tv-selected-row {
+            border: 2px solid #d4af37 !important;
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.7);
+            background-color: rgba(212, 175, 55, 0.08) !important;
+        }
+        .scrollable-section {
+            max-height: 320px;
+            overflow-y: auto;
+            position: relative;
+        }
+        .scrollable-section table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 3;
+            background-color: #242424;
+        }
+        .notification-bell {
+            position: relative;
+            cursor: pointer;
+            margin-right: 1rem;
+            color: #ffffff;
+        }
+        .notification-badge {
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            background-color: #dc3545;
+            color: #ffffff;
+            border-radius: 999px;
+            padding: 0 6px;
+            font-size: 0.7rem;
+            line-height: 1.2;
+            min-width: 16px;
+            text-align: center;
+        }
+        .notification-dropdown {
+            position: absolute;
+            top: 100%;
+            inset-inline-end: 0;
+            width: 320px;
+            max-height: 400px;
+            overflow-y: auto;
+            background-color: #1e1e1e;
+            border: 1px solid #343a40;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+            padding: 0.5rem 0;
+            display: none;
+            z-index: 1050;
+        }
+        .notification-dropdown.show {
+            display: block;
+        }
+        .notification-item {
+            padding: 0.5rem 1rem;
+            font-size: 0.85rem;
+            border-bottom: 1px solid #343a40;
+            border-inline-start: 3px solid transparent;
+        }
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+        .notification-item-unread {
+            background-color: #181818;
+        }
+        .notification-item small {
+            color: #adb5bd;
+        }
+        .notification-item-up {
+            border-inline-start-color: #198754;
+        }
+        .notification-item-down {
+            border-inline-start-color: #dc3545;
+        }
+        .notification-title-up {
+            color: #198754;
+        }
+        .notification-title-down {
+            color: #dc3545;
+        }
+    </style>
+</head>
+<body id="top">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#top">
+                مؤشر توقع العملات الرقمية
+                <small class="ms-3" style="color: #ffffff; font-size: 0.8rem;">
+                    التحديث القادم خلال <span id="refresh-countdown">30</span> ثانية
+                </small>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav me-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#top">الرئيسية</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#analysis-section">التحليلات</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#recommendations-section">التوصيات</a>
+                    </li>
+                </ul>
+                <div class="ms-auto position-relative d-flex align-items-center">
+                    <div class="notification-bell" id="notificationBell" title="الإشعارات">
+                        <i class="bi bi-bell"></i>
+                        <span class="notification-badge" id="notificationCount">0</span>
+                    </div>
+                    <div class="notification-dropdown" id="notificationDropdown">
+                        <div class="px-3 pb-2 small text-muted">أحدث الإشعارات</div>
+                        <ul class="list-unstyled mb-0" id="notificationList">
+                            <li class="notification-item text-center text-muted">
+                                لا توجد إشعارات حالياً
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-4">
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex align-items-start justify-content-between">
+                            <div>
+                                <h6 class="mb-1 text-white">إعداد تنبيهات حركة السعر</h6>
+                                <small class="text-white">أرسل تنبيه عندما تتحرك العملة لأعلى أو لأسفل بهذه النسبة أو أكثر خلال 24 ساعة.</small>
+                            </div>
+                            <button type="button" class="btn btn-outline-light btn-sm ms-2" id="priceAlertCardToggle" title="تصغير/تكبير">
+                                <i class="bi bi-chevron-up"></i>
+                            </button>
+                        </div>
+                        <div id="priceAlertSettingsContent" class="mt-3">
+                            <div class="ms-0" style="min-width: 200px;">
+                                <div class="input-group input-group-sm mb-1">
+                                    <input type="number" min="1" max="100" step="0.5" class="form-control" id="priceAlertThresholdInput">
+                                    <span class="input-group-text">%</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center mb-1" style="font-size: 0.75rem;">
+                                    <span id="priceAlertThresholdLabel">10%</span>
+                                    <button type="button" class="btn btn-outline-light btn-sm" id="testNotificationBtn">اختبار الإشعار</button>
+                                </div>
+                                <div class="form-check form-switch" style="font-size: 0.8rem;">
+                                    <input class="form-check-input" type="checkbox" role="switch" id="enableSoundBell">
+                                    <label class="form-check-label" for="enableSoundBell">تفعيل جرس صوتي مع التنبيه</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <span class="crypto-icon">BTC</span>
+                            بيتكوين (BTC)
+                        </h5>
+                        <div class="prediction-value">$<span id="btc-price">84,487</span></div>
+                        <div class="text-success">+5.2% <i class="bi bi-arrow-up"></i></div>
+                        <canvas id="btc-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <span class="crypto-icon">ETH</span>
+                            إيثريوم (ETH)
+                        </h5>
+                        <div class="prediction-value">$<span id="eth-price">2,280</span></div>
+                        <div class="text-success">+3.8% <i class="bi bi-arrow-up"></i></div>
+                        <canvas id="eth-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">
+                            <span class="crypto-icon">SOL</span>
+                            سولانا (SOL)
+                        </h5>
+                        <div class="prediction-value">$<span id="sol-price">131.55</span></div>
+                        <div class="text-success">+2.1% <i class="bi bi-arrow-up"></i></div>
+                        <canvas id="sol-chart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4" id="analysis-section">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">ملخص التوصيات</h5>
+                        <div class="row text-center scrollable-section">
+                            <div class="col-md-4 mb-3">
+                                <div class="p-3 border rounded h-100">
+                                    <h6 class="mb-3">يومي</h6>
+                                    <div class="text-start small">
+                                        <div class="fw-bold mb-1">ملامس الخط العلوي:</div>
+                                        <div id="deep-day-upper" class="mb-3 text-danger">
+                                            <span class="text-white">لا توجد عملات حالياً</span>
+                                        </div>
+                                        <div class="fw-bold mb-1">ملامس الخط السفلي:</div>
+                                        <div id="deep-day-lower" class="text-success">
+                                            <span class="text-white">لا توجد عملات حالياً</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="p-3 border rounded h-100">
+                                    <h6 class="mb-3">أسبوعي</h6>
+                                    <div class="text-start small">
+                                        <div class="fw-bold mb-1">ملامس الخط العلوي:</div>
+                                        <div id="deep-week-upper" class="mb-3 text-danger">
+                                            <span class="text-white">لا توجد عملات حالياً</span>
+                                        </div>
+                                        <div class="fw-bold mb-1">ملامس الخط السفلي:</div>
+                                        <div id="deep-week-lower" class="text-success">
+                                            <span class="text-white">لا توجد عملات حالياً</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="p-3 border rounded h-100">
+                                    <h6 class="mb-3">شهري</h6>
+                                    <div class="text-start small">
+                                        <div class="fw-bold mb-1">ملامس الخط العلوي:</div>
+                                        <div id="deep-month-upper" class="mb-3 text-danger">
+                                            <span class="text-white">لا توجد عملات حالياً</span>
+                                        </div>
+                                        <div class="fw-bold mb-1">ملامس الخط السفلي:</div>
+                                        <div id="deep-month-lower" class="text-success">
+                                            <span class="text-white">لا توجد عملات حالياً</span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-2 text-start">
+                            <small class="text-danger" style="color: #ff6b6b !important;">
+                                تحذير: ملامسة السعر للخط العلوي لا تعني بالضرورة انتهاء الصعود؛ قد يستمر السعر في تجاوز القناة في حالات نادرة أو غير طبيعية.
+                                وبالمثل، ملامسة الخط السفلي لا تضمن انتهاء الهبوط، وإنما تشير غالباً إلى مناطق طبيعية لاحتمال زيادة فرص الانعكاس أو تباطؤ الحركة.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4" id="recommendations-section">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">أسعار العملات الرقمية الحالية <small style="font-size: 0.9rem; color: #ffffff;">(عدد العملات: <span id="count-current-prices">-</span>)</small></h5>
+                        <div class="row text-center">
+                            <div class="col-md-3 mb-4">
+                                <div class="p-3 border rounded h-100">
+                                    <span class="crypto-icon crypto-icon-lg">BTC</span>
+                                    <h3 class="mt-3">بيتكوين BTC</h3>
+                                    <div class="display-5 fw-bold text-primary" id="btc-current-card">$84,487</div>
+                                    <div class="text-success fs-4">
+                                        <i class="bi bi-arrow-up"></i>
+                                        +5.2%
+                                    </div>
+                                    <div class="text-muted">آخر تحديث: 26 فبراير 2025</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-4">
+                                <div class="p-3 border rounded h-100">
+                                    <span class="crypto-icon crypto-icon-lg">ETH</span>
+                                    <h3 class="mt-3">إيثريوم ETH</h3>
+                                    <div class="display-5 fw-bold text-primary" id="eth-current-card">$2,280</div>
+                                    <div class="text-success fs-4">
+                                        <i class="bi bi-arrow-up"></i>
+                                        +3.8%
+                                    </div>
+                                    <div class="text-muted">آخر تحديث: 26 فبراير 2025</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-4">
+                                <div class="p-3 border rounded h-100">
+                                    <span class="crypto-icon crypto-icon-lg">SOL</span>
+                                    <h3 class="mt-3">سولانا SOL</h3>
+                                    <div class="display-5 fw-bold text-primary" id="sol-current-card">$131.55</div>
+                                    <div class="text-success fs-4">
+                                        <i class="bi bi-arrow-up"></i>
+                                        +2.1%
+                                    </div>
+                                    <div class="text-muted">آخر تحديث: 26 فبراير 2025</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-4">
+                                <div class="p-3 border rounded h-100">
+                                    <span class="crypto-icon crypto-icon-lg">XRP</span>
+                                    <h3 class="mt-3">ريبل XRP</h3>
+                                    <div class="display-5 fw-bold text-primary" id="xrp-current-card">$2.1768</div>
+                                    <div class="text-success fs-4">
+                                        <i class="bi bi-arrow-up"></i>
+                                        +15.4%
+                                    </div>
+                                    <div class="text-muted">آخر تحديث: 26 فبراير 2025</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-4">
+                                <div class="p-3 border rounded h-100">
+                                    <span class="crypto-icon crypto-icon-lg">SHIB</span>
+                                    <h3 class="mt-3">شيبا إينو SHIB</h3>
+                                    <div class="display-5 fw-bold text-primary" id="shib-current-card">$0.00001395</div>
+                                    <div class="text-danger fs-4">
+                                        <i class="bi bi-arrow-down"></i>
+                                        -51.1%
+                                    </div>
+                                    <div class="text-muted">آخر تحديث: 26 فبراير 2025</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-4">
+                                <div class="p-3 border rounded h-100">
+                                    <span class="crypto-icon crypto-icon-lg">AXS</span>
+                                    <h3 class="mt-3">أكسي إنفينيتي AXS</h3>
+                                    <div class="display-5 fw-bold text-primary" id="axs-current-card">$3.56</div>
+                                    <div class="text-danger fs-4">
+                                        <i class="bi bi-arrow-down"></i>
+                                        -50.9%
+                                    </div>
+                                    <div class="text-muted">آخر تحديث: 26 فبراير 2025</div>
+                                </div>
+                            </div>
+                            <div class="col-md-3 mb-4">
+                                <div class="p-3 border rounded h-100">
+                                    <span class="crypto-icon crypto-icon-lg">NEAR</span>
+                                    <h3 class="mt-3">نير NEAR</h3>
+                                    <div class="display-5 fw-bold text-primary" id="near-current-card">$2.93</div>
+                                    <div class="text-danger fs-4">
+                                        <i class="bi bi-arrow-down"></i>
+                                        -15.1%
+                                    </div>
+                                    <div class="text-muted">آخر تحديث: 26 فبراير 2025</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-center mt-3">
+                            <small class="text-muted">
+                                يتم تحديث الأسعار الحية كل 30 ثانية من منصات التداول العالمية
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">المؤشرات الاقتصادية</h5>
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <h6>مؤشر الدولار</h6>
+                                        <div class="h4">102.45</div>
+                                        <div class="text-danger">-0.3%</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <h6>معدل التضخم</h6>
+                                        <div class="h4">3.2%</div>
+                                        <div class="text-success">+0.1%</div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-body text-center">
+                                        <h6>سعر الفائدة الفيدرالي</h6>
+                                        <div class="h4">4.75%</div>
+                                        <div class="text-warning">ثابت</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">التوصيات الفنية <small style="font-size: 0.9rem; color: #ffffff;">(عدد العملات: <span id="count-reco">-</span>)</small></h5>
+                        
+                        <!-- شارت TradingView -->
+                        <div class="card mb-4">
+                            <div class="card-body">
+                                <h5 class="card-title">شارت السعر</h5>
+                                <div id="tradingview-widget" style="height: 600px;"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="table-responsive scrollable-section">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>العملة</th>
+                                        <th>السعر الحالي</th>
+                                        <th>توقع أسبوع</th>
+                                        <th>توقع شهر</th>
+                                        <th>توقع 3 شهور</th>
+                                        <th>التوصية</th>
+                                        <th>نقطة الدخول</th>
+                                        <th>الهدف</th>
+                                        <th>وقف الخسارة</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="recoTableBody">
+                                    <tr>
+                                        <td>بيتكوين BTC</td>
+                                        <td id="btc_curr_reco">$84,487</td>
+                                        <td id="btc_week_reco">$89,500</td>
+                                        <td id="btc_month_reco">$95,000</td>
+                                        <td id="btc_3m_reco">$105,000</td>
+                                        <td><span class="badge bg-success">شراء</span></td>
+                                        <td>$84,000</td>
+                                        <td>$95,000</td>
+                                        <td>$82,000</td>
+                                    </tr>
+                                    <tr>
+                                        <td>إيثريوم ETH</td>
+                                        <td id="eth_curr_reco">$2,280</td>
+                                        <td id="eth_week_reco">$2,450</td>
+                                        <td id="eth_month_reco">$2,800</td>
+                                        <td id="eth_3m_reco">$3,200</td>
+                                        <td><span class="badge bg-success">شراء</span></td>
+                                        <td>$2,250</td>
+                                        <td>$2,800</td>
+                                        <td>$2,150</td>
+                                    </tr>
+                                    <tr>
+                                        <td>سولانا SOL</td>
+                                        <td id="sol_curr_reco">$131.55</td>
+                                        <td id="sol_week_reco">$145</td>
+                                        <td id="sol_month_reco">$165</td>
+                                        <td id="sol_3m_reco">$190</td>
+                                        <td><span class="badge bg-warning">انتظار</span></td>
+                                        <td>$125</td>
+                                        <td>$165</td>
+                                        <td>$120</td>
+                                    </tr>
+                                    <tr>
+                                        <td>ريبل XRP</td>
+                                        <td>$2.1768</td>
+                                        <td>$2.45</td>
+                                        <td>$2.80</td>
+                                        <td>$3.20</td>
+                                        <td><span class="badge bg-danger">بيع</span></td>
+                                        <td>-</td>
+                                        <td>-</td>
+                                        <td>$1.95</td>
+                                    </tr>
+                                    <tr>
+                                        <td>شيبا إينو SHIB</td>
+                                        <td>$0.00001395</td>
+                                        <td>$0.000016</td>
+                                        <td>$0.000018</td>
+                                        <td>$0.000022</td>
+                                        <td><span class="badge bg-success">شراء</span></td>
+                                        <td>$0.000013</td>
+                                        <td>$0.000018</td>
+                                        <td>$0.000012</td>
+                                    </tr>
+                                    <tr>
+                                        <td>أكسي إنفينيتي AXS</td>
+                                        <td>$3.56</td>
+                                        <td>$4.20</td>
+                                        <td>$5.50</td>
+                                        <td>$7.00</td>
+                                        <td><span class="badge bg-warning">انتظار</span></td>
+                                        <td>$3.30</td>
+                                        <td>$5.50</td>
+                                        <td>$3.00</td>
+                                    </tr>
+                                    <tr>
+                                        <td>نير NEAR</td>
+                                        <td>$2.93</td>
+                                        <td>$3.25</td>
+                                        <td>$3.80</td>
+                                        <td>$4.50</td>
+                                        <td><span class="badge bg-warning">انتظار</span></td>
+                                        <td>$2.75</td>
+                                        <td>$3.80</td>
+                                        <td>$2.50</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <div class="mt-4">
+                                <h6>ملاحظات مهمة:</h6>
+                                <ul class="list-group">
+                                    <li class="list-group-item">
+                                        <i class="bi bi-info-circle text-primary"></i>
+                                        التوصيات مبنية على التحليل الفني والأساسي للعملات
+                                    </li>
+                                    <li class="list-group-item">
+                                        <i class="bi bi-shield-check text-success"></i>
+                                        يجب وضع أوامر وقف الخسارة لحماية رأس المال
+                                    </li>
+                                    <li class="list-group-item">
+                                        <i class="bi bi-graph-up text-warning"></i>
+                                        توزيع المحفظة: BTC (40%), ETH (30%), باقي العملات (30%)
+                                    </li>
+                                    <li class="list-group-item">
+                                        <i class="bi bi-exclamation-triangle text-danger"></i>
+                                        تداول العملات الرقمية ينطوي على مخاطر عالية
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="mt-4">
+                            <h5 class="card-title">التنبؤات المستقبلية للأسعار <small style="font-size: 0.9rem; color: #ffffff;">(عدد العملات: <span id="count-future">-</span>)</small></h5>
+                            <div class="table-responsive scrollable-section">
+                                <table class="table">
+                                    <thead>
+                                        <tr>
+                                            <th>العملة</th>
+                                            <th>السعر الحالي</th>
+                                            <th>توقع أسبوع</th>
+                                            <th>توقع شهر</th>
+                                            <th>توقع 3 شهور</th>
+                                            <th>نسبة الثقة</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="futurePredBody">
+                                        <tr>
+                                            <td>
+                                                <span class="crypto-icon crypto-icon-sm">BTC</span>
+                                                بيتكوين
+                                            </td>
+                                            <td id="btc_curr_future">$84,487</td>
+                                            <td>
+                                                <span class="text-success" id="btc_week_future">$89,500</span>
+                                                <small class="d-block text-success" id="btc_week_future_pct">+5.9%</small>
+                                            </td>
+                                            <td>
+                                                <span class="text-success" id="btc_month_future">$95,000</span>
+                                                <small class="d-block text-success" id="btc_month_future_pct">+12.4%</small>
+                                            </td>
+                                            <td>
+                                                <span class="text-success" id="btc_3m_future">$105,000</span>
+                                                <small class="d-block text-success" id="btc_3m_future_pct">+24.3%</small>
+                                            </td>
+                                            <td>
+                                                <div class="progress">
+                                                    <div class="progress-bar bg-success" style="width: 85%">85%</div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <span class="crypto-icon crypto-icon-sm">ETH</span>
+                                                إيثريوم
+                                            </td>
+                                            <td id="eth_curr_future">$2,280</td>
+                                            <td>
+                                                <span class="text-success" id="eth_week_future">$2,450</span>
+                                                <small class="d-block text-success" id="eth_week_future_pct">+7.5%</small>
+                                            </td>
+                                            <td>
+                                                <span class="text-success" id="eth_month_future">$2,800</span>
+                                                <small class="d-block text-success" id="eth_month_future_pct">+22.8%</small>
+                                            </td>
+                                            <td>
+                                                <span class="text-success" id="eth_3m_future">$3,200</span>
+                                                <small class="d-block text-success" id="eth_3m_future_pct">+40.4%</small>
+                                            </td>
+                                            <td>
+                                                <div class="progress">
+                                                    <div class="progress-bar bg-success" style="width: 80%">80%</div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <span class="crypto-icon crypto-icon-sm">SOL</span>
+                                                سولانا
+                                            </td>
+                                            <td id="sol_curr_future">$131.55</td>
+                                            <td>
+                                                <span class="text-success" id="sol_week_future">$145</span>
+                                                <small class="d-block text-success" id="sol_week_future_pct">+10.2%</small>
+                                            </td>
+                                            <td>
+                                                <span class="text-success" id="sol_month_future">$165</span>
+                                                <small class="d-block text-success" id="sol_month_future_pct">+25.4%</small>
+                                            </td>
+                                            <td>
+                                                <span class="text-success" id="sol_3m_future">$190</span>
+                                                <small class="d-block text-success" id="sol_3m_future_pct">+44.4%</small>
+                                            </td>
+                                            <td>
+                                                <div class="progress">
+                                                    <div class="progress-bar bg-warning" style="width: 75%">75%</div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <span class="crypto-icon crypto-icon-sm">XRP</span>
+                                                ريبل XRP
+                                            </td>
+                                            <td>$2.1768</td>
+                                            <td>
+                                                <span class="text-success">$2.45</span>
+                                                <small class="d-block text-success">+12.5%</small>
+                                            </td>
+                                            <td>
+                                                <span class="text-success">$2.80</span>
+                                                <small class="d-block text-success">+28.6%</small>
+                                            </td>
+                                            <td>
+                                                <span class="text-success">$3.20</span>
+                                                <small class="d-block text-success">+47.0%</small>
+                                            </td>
+                                            <td>
+                                                <div class="progress">
+                                                    <div class="progress-bar bg-warning" style="width: 70%">70%</div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <span class="crypto-icon crypto-icon-sm">SHIB</span>
+                                                شيبا إينو SHIB
+                                            </td>
+                                            <td>$0.00001395</td>
+                                            <td>
+                                                <span class="text-success">$0.000016</span>
+                                                <small class="d-block text-success">+14.7%</small>
+                                            </td>
+                                            <td>
+                                                <span class="text-success">$0.000018</span>
+                                                <small class="d-block text-success">+29.0%</small>
+                                            </td>
+                                            <td>
+                                                <span class="text-success">$0.000022</span>
+                                                <small class="d-block text-success">+57.7%</small>
+                                            </td>
+                                            <td>
+                                                <div class="progress">
+                                                    <div class="progress-bar bg-success" style="width: 82%">82%</div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <span class="crypto-icon crypto-icon-sm">AXS</span>
+                                                أكسي إنفينيتي AXS
+                                            </td>
+                                            <td>$3.56</td>
+                                            <td>
+                                                <span class="text-success">$4.20</span>
+                                                <small class="d-block text-success">+18.0%</small>
+                                            </td>
+                                            <td>
+                                                <span class="text-success">$5.50</span>
+                                                <small class="d-block text-success">+54.5%</small>
+                                            </td>
+                                            <td>
+                                                <span class="text-success">$7.00</span>
+                                                <small class="d-block text-success">+96.6%</small>
+                                            </td>
+                                            <td>
+                                                <div class="progress">
+                                                    <div class="progress-bar bg-warning" style="width: 75%">75%</div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr>
+                                            <td>
+                                                <span class="crypto-icon crypto-icon-sm">NEAR</span>
+                                                نير NEAR
+                                            </td>
+                                            <td>$2.93</td>
+                                            <td>
+                                                <span class="text-success">$3.25</span>
+                                                <small class="d-block text-success">+10.9%</small>
+                                            </td>
+                                            <td>
+                                                <span class="text-success">$3.80</span>
+                                                <small class="d-block text-success">+29.7%</small>
+                                            </td>
+                                            <td>
+                                                <span class="text-success">$4.50</span>
+                                                <small class="d-block text-success">+53.6%</small>
+                                            </td>
+                                            <td>
+                                                <div class="progress">
+                                                    <div class="progress-bar bg-warning" style="width: 73%">73%</div>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div class="mt-4">
+                                <h6>معلومات عن التنبؤات:</h6>
+                                <ul class="list-group">
+                                    <li class="list-group-item">
+                                        <i class="bi bi-info-circle text-primary"></i>
+                                        التنبؤات مبنية على تحليل البيانات التاريخية والمؤشرات الفنية
+                                    </li>
+                                    <li class="list-group-item">
+                                        <i class="bi bi-graph-up text-success"></i>
+                                        نسبة الثقة تعتمد على دقة النموذج في التنبؤات السابقة
+                                    </li>
+                                    <li class="list-group-item">
+                                        <i class="bi bi-clock-history text-warning"></i>
+                                        يتم تحديث التنبؤات يومياً بناءً على أحدث البيانات
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- تحليل قناة الانحدار الخطي (يوم / أسبوع / شهر) -->
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="card channel-analysis-card">
+                    <div class="card-body">
+                        <h5 class="card-title" style="color: #d4af37;">تحليل عميق (يوم / أسبوع / شهر) <small style="font-size: 0.9rem; color: #ffffff;">(عدد العملات: <span id="count-deep">-</span>)</small></h5>
+                        <div class="table-responsive scrollable-section">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>العملة</th>
+                                        <th>السعر الحالي</th>
+                                        <th>موضع السعر</th>
+                                        <th>نسبة الهبوط من القمة</th>
+                                        <th>نسبة الصعود من القاع</th>
+                                        <th>القاع الحالي بعد القمة</th>
+                                        <th>القاع السابق قبل القمة</th>
+                                        <th>إشارة اليوم</th>
+                                        <th>إشارة الأسبوع</th>
+                                        <th>إشارة الشهر</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="channelAnalysisBody">
+                                    <tr>
+                                        <td colspan="10" class="text-center text-muted">جاري تحميل تحليل قناة الانحدار الخطي...</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="mt-2">
+                            <small class="text-muted">
+                                يتم حساب قناة الانحدار الخطي بناءً على بيانات الأسعار من منصة Binance،
+                                وتوليد إشارات (شراء / بيع / انتظار) حسب موضع السعر الحالي بالنسبة للخطين العلوي والسفلي.
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-4">
+            <div class="col-md-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">التنبؤات بعيدة المدى <small style="font-size: 0.9rem; color: #ffffff;">(عدد العملات: <span id="count-long">-</span>)</small></h5>
+                        <div class="table-responsive scrollable-section">
+                            <table class="table">
+                                <thead>
+                                    <tr>
+                                        <th>العملة</th>
+                                        <th>السعر الحالي</th>
+                                        <th>توقع 6 شهور</th>
+                                        <th>توقع سنة</th>
+                                        <th>نسبة الثقة</th>
+                                        <th>العوامل المؤثرة</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="longPredBody">
+                                    <tr>
+                                        <td>
+                                            <span class="crypto-icon crypto-icon-sm">BTC</span>
+                                            بيتكوين BTC
+                                        </td>
+                                        <td id="btc_curr_long">$84,487</td>
+                                        <td>
+                                            <span class="text-success" id="btc_6m_long">$120,000</span>
+                                            <small class="d-block text-success" id="btc_6m_long_pct">+42.0%</small>
+                                        </td>
+                                        <td>
+                                            <span class="text-success" id="btc_1y_long">$150,000</span>
+                                            <small class="d-block text-success" id="btc_1y_long_pct">+77.5%</small>
+                                        </td>
+                                        <td>
+                                            <div class="progress">
+                                                <div class="progress-bar bg-warning" style="width: 65%">65%</div>
+                                            </div>
+                                        </td>
+                                        <td>التضخم العالمي، تبني المؤسسات</td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <span class="crypto-icon crypto-icon-sm">ETH</span>
+                                            إيثريوم ETH
+                                        </td>
+                                        <td id="eth_curr_long">$2,280</td>
+                                        <td>
+                                            <span class="text-success" id="eth_6m_long">$4,500</span>
+                                            <small class="d-block text-success" id="eth_6m_long_pct">+97.4%</small>
+                                        </td>
+                                        <td>
+                                            <span class="text-success" id="eth_1y_long">$7,500</span>
+                                            <small class="d-block text-success" id="eth_1y_long_pct">+228.9%</small>
+                                        </td>
+                                        <td>
+                                            <div class="progress">
+                                                <div class="progress-bar bg-warning" style="width: 68%">68%</div>
+                                            </div>
+                                        </td>
+                                        <td>تطوير الشبكة، تحديثات البروتوكول</td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <span class="crypto-icon crypto-icon-sm">SOL</span>
+                                            سولانا SOL
+                                        </td>
+                                        <td id="sol_curr_long">$131.55</td>
+                                        <td>
+                                            <span class="text-success" id="sol_6m_long">$250</span>
+                                            <small class="d-block text-success" id="sol_6m_long_pct">+90.0%</small>
+                                        </td>
+                                        <td>
+                                            <span class="text-success" id="sol_1y_long">$400</span>
+                                            <small class="d-block text-success" id="sol_1y_long_pct">+204.1%</small>
+                                        </td>
+                                        <td>
+                                            <div class="progress">
+                                                <div class="progress-bar bg-warning" style="width: 62%">62%</div>
+                                            </div>
+                                        </td>
+                                        <td>تطوير DeFi، استقرار الشبكة</td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <span class="crypto-icon crypto-icon-sm">XRP</span>
+                                            ريبل XRP
+                                        </td>
+                                        <td>$2.1768</td>
+                                        <td>
+                                            <span class="text-success">$4.50</span>
+                                            <small class="d-block text-success">+106.7%</small>
+                                        </td>
+                                        <td>
+                                            <span class="text-success">$7.00</span>
+                                            <small class="d-block text-success">+221.6%</small>
+                                        </td>
+                                        <td>
+                                            <div class="progress">
+                                                <div class="progress-bar bg-warning" style="width: 60%">60%</div>
+                                            </div>
+                                        </td>
+                                        <td>التطورات القانونية، شراكات البنوك</td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <span class="crypto-icon crypto-icon-sm">SHIB</span>
+                                            شيبا إينو SHIB
+                                        </td>
+                                        <td>$0.00001395</td>
+                                        <td>
+                                            <span class="text-success">$0.000035</span>
+                                            <small class="d-block text-success">+150.9%</small>
+                                        </td>
+                                        <td>
+                                            <span class="text-success">$0.000055</span>
+                                            <small class="d-block text-success">+294.3%</small>
+                                        </td>
+                                        <td>
+                                            <div class="progress">
+                                                <div class="progress-bar bg-danger" style="width: 45%">45%</div>
+                                            </div>
+                                        </td>
+                                        <td>تطوير النظام البيئي، حرق العملات</td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <span class="crypto-icon crypto-icon-sm">AXS</span>
+                                            أكسي إنفينيتي AXS
+                                        </td>
+                                        <td>$3.56</td>
+                                        <td>
+                                            <span class="text-success">$12.00</span>
+                                            <small class="d-block text-success">+237.1%</small>
+                                        </td>
+                                        <td>
+                                            <span class="text-success">$25.00</span>
+                                            <small class="d-block text-success">+602.2%</small>
+                                        </td>
+                                        <td>
+                                            <div class="progress">
+                                                <div class="progress-bar bg-danger" style="width: 48%">48%</div>
+                                            </div>
+                                        </td>
+                                        <td>تطوير اللعبة، نمو المستخدمين</td>
+                                    </tr>
+                                    <tr>
+                                        <td>
+                                            <span class="crypto-icon crypto-icon-sm">NEAR</span>
+                                            نير NEAR
+                                        </td>
+                                        <td>$2.93</td>
+                                        <td>
+                                            <span class="text-success">$8.00</span>
+                                            <small class="d-block text-success">+173.0%</small>
+                                        </td>
+                                        <td>
+                                            <span class="text-success">$15.00</span>
+                                            <small class="d-block text-success">+411.9%</small>
+                                        </td>
+                                        <td>
+                                            <div class="progress">
+                                                <div class="progress-bar bg-warning" style="width: 58%">58%</div>
+                                            </div>
+                                        </td>
+                                        <td>تطوير Web3، توسع النظام البيئي</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+
+                            <div class="alert alert-info mt-4">
+                                <h6><i class="bi bi-info-circle"></i> ملاحظات هامة عن التنبؤات بعيدة المدى:</h6>
+                                <ul class="mb-0">
+                                    <li>التنبؤات تعتمد على تحليل الاتجاهات طويلة المدى والعوامل الأساسية</li>
+                                    <li>نسبة الثقة تنخفض مع زيادة المدة الزمنية للتنبؤ</li>
+                                    <li>يجب مراعاة المخاطر العالية في الاستثمارات طويلة المدى</li>
+                                    <li>التحديثات الدورية ضرورية لتعديل التوقعات حسب تغيرات السوق</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container mt-4">
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                    <div class="card-body">
+                            <h5 class="card-title">العملات المضافة <small style="font-size: 0.9rem; color: #ffffff;">(عدد العملات: <span id="count-custom">-</span>)</small></h5>
+                            <div class="table-responsive scrollable-section">
+                                <table class="table table-hover">
+                                    <thead>
+                                        <tr>
+                                            <th>العملة</th>
+                                            <th>السعر الحالي</th>
+                                            <th>التغير (24 ساعة)</th>
+                                            <th>توقع أسبوع</th>
+                                            <th>توقع شهر</th>
+                                            <th>توقع 6 أشهر</th>
+                                            <th>توقع سنة</th>
+                                            <th>إجراءات</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="cryptoTableBody">
+                                        <!-- سيتم إضافة الصفوف هنا -->
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container mt-4">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">إضافة عملة جديدة</h5>
+                            <form id="addCryptoForm" class="mt-3">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <div class="mb-3">
+                                            <label for="cryptoSymbol" class="form-label">رمز العملة (مثال: BTC, ETH)</label>
+                                            <input type="text" class="form-control" id="cryptoSymbol" required>
+                                            <small class="text-muted">أدخل رمز العملة وسيتم جلب البيانات تلقائياً</small>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="mb-3">
+                                            <label class="form-label">&nbsp;</label>
+                                            <button type="submit" class="btn btn-primary d-block">إضافة العملة</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </form>
+
+                            <!-- معلومات العملة (يتم ملؤها ديناميكياً من main.js) -->
+                            <div id="cryptoInfo" class="mt-4" style="display: none;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="container mt-4">
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">شارت TradingView</h5>
+                            <div id="tradingview-widget"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- تذييل الصفحة - حقوق المالك -->
+        <footer class="mt-4">
+            <div class="text-center py-3" style="background: linear-gradient(90deg, #b8860b, #d4af37, #b8860b); color: #ffffff; font-weight: 600;">
+                جميع الحقوق محفوظة - Abdulmohsen © 2025
+            </div>
+        </footer>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://cdn.jsdelivr.net/npm/coingecko-api@1.0.0/dist/coingecko-api.min.js"></script>
+        <script src="main.js"></script>
+
+        <!-- مكتبة TradingView -->
+        <script type="text/javascript" src="https://s3.tradingview.com/tv.js"></script>
+        <script type="text/javascript">
+            function createWidget(symbol) {
+                new TradingView.widget({
+                    "width": "100%",
+                    "height": 600,
+                    "symbol": "BINANCE:" + symbol,
+                    "interval": "D",
+                    "timezone": "Asia/Riyadh",
+                    "theme": "dark",
+                    "style": "1",
+                    "locale": "ar",
+                    "toolbar_bg": "#f1f3f6",
+                    "enable_publishing": false,
+                    "hide_side_toolbar": false,
+                    "allow_symbol_change": true,
+                    "container_id": "tradingview-widget",
+                    "save_image": true,
+                    "studies": [
+                        {
+                            "id": "LinearRegression@tv-basicstudies",
+                            "inputs": {
+                                "length": 100,
+                                "source": "close",
+                                "offset": 0,
+                                "devs": 2
+                            }
+                        }
+                    ],
+                    "studies_overrides": {
+                        "Linear Regression.upper.linewidth": 3,
+                        "Linear Regression.lower.linewidth": 3,
+                        "Linear Regression.middle.linewidth": 3,
+                        "Linear Regression.upper.color": "#00e676",
+                        "Linear Regression.lower.color": "#ff1744",
+                        "Linear Regression.middle.color": "#2196F3"
+                    }
+                });
+            }
+
+            window.addEventListener('load', function () {
+                // رسم الشارت افتراضياً على BTCUSDT من منصة BINANCE
+                createWidget('BTCUSDT');
+            });
+        </script>
+
+    </body>
+</html>
